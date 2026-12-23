@@ -1,60 +1,82 @@
 # Test
 
-What proves a change here: the vitest projects of the web app, which test to
-write, where each sits, and the mutation verdict. How to write a spec is
-`@jterrazz/test`'s manual; this page is what this workspace adds to it.
+Prove your change the way a visitor would see it, and know which test to write.
 
-## The projects
+## Run the tests
 
-The projects are read off the app's tree; `npm test` at the root runs them after
-the build.
+```sh
+make test
+```
 
-| Project   | Collects                              | Runs                                                        |
-| --------- | ------------------------------------- | ----------------------------------------------------------- |
-| `unit`    | `apps/web/src/**/__tests__/*.test.ts` | Node: a module test, in the `__tests__/` of its module      |
-| `website` | `apps/web/specs/website/**/*.spec.ts` | the production server on a free `PORT`, a headless Chromium |
+It builds the app, then runs two suites:
 
-## Which test to write
+| Suite     | Finds its tests in                    | Runs them in                          |
+| --------- | ------------------------------------- | ------------------------------------- |
+| `unit`    | `apps/web/src/**/__tests__/*.test.ts` | Node                                  |
+| `website` | `apps/web/specs/website/**/*.spec.ts` | A headless Chromium, on the built app |
 
-The default is a website spec: a page met through its address, against the
-production build, each visit in a fresh browser context whose storage starts
-empty. It never shares the development server.
+## One example
 
-A module test is kept for a pure algorithm whose edge cases no page reaches
-cheaply. There is one: `src/domain/__tests__/workspace.test.ts`, the stored
-document's parser with every shape it refuses, the habit toggle and the local day.
+The test in `apps/web/specs/website/today/habits.spec.ts` opens `/today` in a fresh browser. It
+adds a habit, ticks it and reloads. The habit must still be there, still ticked.
 
-## Where a spec sits
+It passes only if the page, the storage and the day all work together. That is why a
+website test is your first choice: it breaks when a visitor would notice.
 
-`apps/web/specs/website/` holds one folder per page (`today`, `journal`,
-`goals`, `overview`, `coach`, `insights`, `mind`, `mobile`, `not-found`), and a
-spec visits that page alone, beside the runner `website.specification.ts`. Each
-compares the page's ARIA outline whole, written in place, and states the console
-empty. A page that renders a date or counts a day pins the calendar (`.clock`),
-and an entry's generated id is a `{{uuid}}` token.
+## Pick your test
 
-Layout, focus order and the narrow-screen sidebar are reviewed by hand, at desktop
-and phone widths: no spec measures geometry. No spec claims that pairing or
-coaching exists.
+- **You changed something a visitor can reach.** Write a website test. It visits one
+  page by its address, on the production build. Each visit starts with empty storage.
+- **You changed a rule with many odd cases.** Write a unit test, in the `__tests__/`
+  folder beside the code. There is one today, `apps/web/src/domain/__tests__/workspace.test.ts`.
+  It tries every damaged document the parser must refuse, which would take dozens of
+  page visits.
+
+## Write a website test
+
+1. **Put it in its page's folder**, such as `apps/web/specs/website/journal/`. Import `website`
+   from `website.specification.ts`.
+2. **Compare the whole page.** Each test writes the page's outline in full, as a screen
+   reader meets it, and says what the console holds: nothing, except on the 404 page.
+   Something you did not mean to change shows up too.
+3. **Fix the date** with `.clock(...)` when the page shows one or counts a day.
+   Otherwise the test passes today and fails tomorrow.
+4. **Write `{{uuid}}`** where an entry's generated id appears.
+
+The [`@jterrazz/test` manual](https://github.com/jterrazz/package-test/blob/main/docs/guides/website-specs.md)
+explains every step you can use.
+
+## What you check by eye
+
+No test measures a size or a position. Look at the layout, the focus order and the
+sidebar yourself, on a wide window and a narrow one. No test may claim that pairing or
+coaching works either, because neither exists yet.
 
 ## Mutation
 
-`make check` ends on `typescript mutation`, the zero-survivor verdict over the
-change. The domain is measured by its module tests, the views by the website
-specs: the server renders a view under the mutant, the browser hydrates it with
-the client bundle, which carries none, and the specs read the hydrated page.
-What the server renders as text or structure is seen there, and a mutant of a
-view's routing, its copy or its links is killed like any other.
+A green test can prove nothing. So `make check` ends with `typescript mutation`: it
+breaks your changed lines one by one, and a test must fail each time. A break nobody
+notices fails the check.
 
-Four things the server renders are not seen, and each is declared where it
-stands with a `// Stryker disable next-line` and its reason: an attribute
-hydration keeps without comparing it (`aria-current`, a class name, `disabled`
-while storage is read), a controlled field's value, which the client sets as it
-hydrates, a branch over the workspace or a query, which are always empty on the
-server since storage is read in the browser, and a callback's dependencies,
-which only an effect reads, and the server runs none. A handler runs only in the
-browser, where no mutant is active: the run counts its mutants, unjudged. Two
-modules hold nothing else, the keydown listener (`use-escape.ts`) and the
-dialog, which renders through a portal only the browser mounts
-(`workspace-dialog.tsx`), and `apps/web/studio.config.ts` leaves them out by
-file.
+The unit tests judge the domain, and the website tests judge the pages. For a page, the
+breaks happen on the server only, and the browser runs the normal code. So a view is judged
+by the text and structure the server sends. Some lines cannot be judged that way:
+
+| What is broken                                             | Why no test sees it                                       |
+| ---------------------------------------------------------- | --------------------------------------------------------- |
+| An attribute such as `aria-current`, a class or `disabled` | The browser keeps the server's value without comparing it |
+| The value of a form field                                  | The browser sets it again when it takes over the page     |
+| A choice that depends on saved data or a search            | Both are always empty on the server                       |
+| The dependencies of a callback                             | Only an effect reads them, and the server runs none       |
+
+Mark such a line with `// Stryker disable next-line` and your reason, so the next reader
+knows it was a choice. What a click does runs in the browser, so it is counted and not
+judged.
+
+Two files hold nothing else: `use-escape.ts` and `workspace-dialog.tsx`.
+`apps/web/studio.config.ts` leaves them out, with the reason.
+
+## Next
+
+- [Develop](develop.md) has the other commands, and the production build to look at.
+- [Architecture](../concepts/architecture.md) explains why the server's page is always empty.

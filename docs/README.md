@@ -1,24 +1,22 @@
-# The manual
+# Documentation map
 
-Everything written about the cap01 product workspace lives here, cut by what the
-reader came to do. `README.md` at the root says what the product is; `CLAUDE.md`
-routes an agent into this map; neither restates a page.
+Every page about the cap01 app, by what you came to do. New here? The
+[README](../README.md) says what the app is and starts it in two commands.
 
-## Guides
+## Do something
 
-| Page                         | For                                                                       |
-| ---------------------------- | ------------------------------------------------------------------------- |
-| [Develop](guides/develop.md) | The commands, the task graph, the declaration every tool follows, running |
-| [Test](guides/test.md)       | The two vitest projects, which test to write, where it sits, mutation     |
+- [Develop](guides/develop.md): start the app, find the file to change, run the checks.
+- [Test](guides/test.md): what each suite proves, and which test your change needs.
 
-## Concepts
+## Understand
 
-| Page                                       | For                                                       |
-| ------------------------------------------ | --------------------------------------------------------- |
-| [Architecture](concepts/architecture.md)   | The workspace, the web app's routes, state and boundaries |
-| [Visual system](concepts/visual-system.md) | The reference, the type and colour tokens, the geometry   |
+- [Architecture](concepts/architecture.md): follow one habit from the click to the disk.
+- [Visual system](concepts/visual-system.md): the type, colors and sizes that keep it quiet.
 
 ## Decisions
 
-The decisions this repository took alone are in [decisions/](decisions/), numbered
-and dated, the mold `_template.md` beside them.
+- [Turborepo runs the workspace tasks](decisions/001-turborepo-runs-the-workspace-tasks.md):
+  why no root script names an app.
+- [The toolchain judges the workspace from its root](decisions/002-the-toolchain-judges-the-workspace-from-its-root.md):
+  why one check covers every app.
+- [The template](decisions/_template.md) is where a new record starts.

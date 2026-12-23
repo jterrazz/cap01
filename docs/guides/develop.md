@@ -1,57 +1,92 @@
 # Develop
 
-Node 24 and npm, from the repository root: one lockfile resolves every member.
+Start the app, change it and run the checks CI will run.
 
-## The gestures
+## Start it
 
-| Command      | Does                                                                                                                                 |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `make build` | the production bundle of every member (`turbo run build`)                                                                            |
-| `make lint`  | the route types, then `typescript check` over the whole workspace                                                                    |
-| `make fix`   | the route types, then `typescript fix`                                                                                               |
-| `make test`  | `typescript test` over `turbo run test`: every member's vitest suite, after its build, and nothing on a tree it already proved green |
-| `make check` | `lint`, `test`, then the mutation verdict: everything CI runs                                                                        |
-| `make dev`   | the development server on port 4320                                                                                                  |
+You need Node 24 and npm. Everything runs from the root of the repository.
 
-## The task graph
+```sh
+make dev
+```
 
-`turbo.json` declares each task once, and every root script is a `turbo run`
-naming no member: a member joins the graph by carrying the script. `test` waits
-for `build`, because the website specs serve the production bundle; `typegen`
-writes the route types React Router generates under `.react-router/types`,
-which the type check reads. Narrow a task with `--filter=@cap01/web`, and force
-it past a cache hit with `--force`. The cache is `.artifacts/turbo/`.
+The first run installs the dependencies. Open <http://localhost:4320>: your changes
+appear as you save.
 
-A task sees only the variables `turbo.json` names: `PORT` reaches `start`
-because the task declares it, and a script that starts reading another variable
-needs the same line.
+## Find the file to change
 
-## The declaration
+| You want to change    | Look in `apps/web/`   |
+| --------------------- | --------------------- |
+| A color, a size       | `src/app/globals.css` |
+| What a page shows     | `src/presentation/`   |
+| What an action does   | `src/domain/`         |
+| Which addresses exist | `src/app/routes/`     |
 
-The root lists its members in `package.json`'s `workspaces` and declares no
-kind, so it keeps no `studio.config.ts`; `apps/web/studio.config.ts` says
-`website` on `react` and holds the app's exceptions, each with its reason:
-the React Router route types its `tsconfig.json` reads, and the browser-only
-modules mutation leaves out ([Test](test.md#mutation)). The files derived from
-it are written by `make fix`, and a hand edit is refused: the root keeps
-`oxlint.config.ts` and `oxfmt.config.ts`, one line each, read for the whole
-workspace, and `apps/web` keeps its `tsconfig.json` and `vitest.config.ts`.
+Keep a route module thin: it picks a view and nothing more. Never commit a credential,
+the app needs none.
 
-Install a dependency of the app with
-`npm install <package> --workspace @cap01/web`; no member keeps a lockfile.
+To add a dependency, name the app. There is one lockfile, at the root:
 
-## Changing the app
+```sh
+npm install <package> --workspace @cap01/web
+```
 
-Visual tokens are in `apps/web/src/app/globals.css`, views in
-`apps/web/src/presentation/`, state transitions in `apps/web/src/domain/`.
-Routes stay thin, and no credential lives in the tree.
+## Check it before you propose it
 
-## Running the production build
+| Command      | What it does                                                         |
+| ------------ | -------------------------------------------------------------------- |
+| `make fix`   | Repairs what can be repaired alone, and rewrites the derived files   |
+| `make lint`  | Generates the route types, then runs `typescript check` everywhere   |
+| `make test`  | Builds, then runs the tests. It skips a tree it already proved green |
+| `make build` | Builds the production bundle                                         |
+| `make check` | `lint`, `test`, then [mutation](test.md#mutation), the way CI does   |
+
+The website tests open a real Chromium. If Playwright cannot find one, run
+`npx playwright install chromium`.
+
+## Try the production build
 
 ```sh
 npm run build
 PORT=4342 npm run start
 ```
 
-The React Router server serves `apps/web/.artifacts/react-router/`. Clearing the
-browser's storage removes every local entry: there is no remote backup.
+Open <http://localhost:4342>. React Router's own server serves
+`apps/web/.artifacts/react-router/`. This is what the website tests visit, so look
+here when a test disagrees with the development server.
+
+## Why no script names the app
+
+Look at the root `package.json`: `npm run build` runs `turbo run build`. Turborepo looks
+for a `build` script in every folder of `apps/`. A second app will join by having one,
+and the root will not change.
+
+`turbo.json` holds the order. `test` waits for `build`, because the website tests visit
+the built app. `typegen` writes the route types the type check reads, into
+`.react-router/types`.
+
+Two things surprise people:
+
+- **A variable does not arrive.** Turborepo passes a script only the variables
+  `turbo.json` names. `PORT` reaches `start` because it is listed there.
+- **A result comes from the cache.** It lives in `.artifacts/turbo/`. Add `--force` to
+  run again for real: `npx turbo run build --force`.
+
+To run a task for this app alone, add `--filter=@cap01/web`.
+
+## Some files are written for you
+
+`apps/web/studio.config.ts` says what the app is, a `website` on `react`, and gives a
+reason for each exception. `make fix` derives four files from it. Do not edit them by
+hand, the check refuses it:
+
+- `oxlint.config.ts` and `oxfmt.config.ts`, at the root, for the whole repository;
+- `tsconfig.json` and `vitest.config.ts`, in `apps/web`.
+
+The root has no `studio.config.ts`, because it is no app: it only lists its members in
+`package.json`.
+
+## Next
+
+- [Test](test.md) helps you pick the test your change needs.
+- [Architecture](../concepts/architecture.md) follows one habit through these folders.
