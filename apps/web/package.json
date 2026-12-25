@@ -2,7 +2,7 @@
     "name": "@cap01/web",
     "version": "0.1.0",
     "private": true,
-    "author": "Jean-Baptiste Terrazzoni <contact@jterrazz.com>",
+    "author": "Jean-Baptiste Terrazzoni <me@jterrazz.com>",
     "type": "module",
     "scripts": {
         "dev": "react-router dev --port 4320",
