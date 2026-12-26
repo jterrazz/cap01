@@ -19,7 +19,7 @@
     "devDependencies": {
         "@jterrazz/documentation": "^1.2.0",
         "@jterrazz/test": "^19.4.0",
-        "@jterrazz/typescript": "^13.1.0",
+        "@jterrazz/typescript": "^13.2.0",
         "playwright": "1.63.0",
         "turbo": "2.11.14",
         "vitest": "5.1.2"
@@ -30,9 +30,6 @@
             "typed-rest-client": {
                 "qs": "^6.16.1"
             }
-        },
-        "dependency-cruiser": {
-            "semver": "^7.8.6"
         }
     },
     "devEngines": {
