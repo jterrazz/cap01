@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 
 import type { Workspace } from '../domain/workspace';
 import type { WorkspaceProps } from './workspace-props';
@@ -6,12 +6,12 @@ import type { WorkspaceProps } from './workspace-props';
 // Stryker disable next-line ObjectLiteral: the server renders the empty workspace, since storage is read in the browser, so no date is formatted there
 const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium' });
 
-function JournalEntries({ workspace }: { workspace: Workspace }) {
+function JournalEntriesView({ entries }: Pick<Workspace, 'entries'>) {
     return (
         <div aria-live="polite" className="journal-entries">
             {
                 // Stryker disable next-line ArrowFunction: the server renders the empty workspace, since storage is read in the browser, so a callback over its items never runs there
-                workspace.entries.map((entry) => (
+                entries.map((entry) => (
                     <article className="journal-entry" id={entry.id} key={entry.id}>
                         <time dateTime={entry.createdAt}>
                             {dateFormat.format(new Date(entry.createdAt))}
@@ -23,6 +23,8 @@ function JournalEntries({ workspace }: { workspace: Workspace }) {
         </div>
     );
 }
+
+const JournalEntries = memo(JournalEntriesView);
 
 export function JournalView({ ready, update, workspace }: WorkspaceProps) {
     // Stryker disable next-line StringLiteral: a controlled field takes its value from the client as it hydrates, whatever the server wrote
@@ -71,7 +73,7 @@ export function JournalView({ ready, update, workspace }: WorkspaceProps) {
                     Save entry
                 </button>
             </form>
-            <JournalEntries workspace={workspace} />
+            <JournalEntries entries={workspace.entries} />
         </section>
     );
 }
