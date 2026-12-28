@@ -28,9 +28,8 @@ website test is your first choice: it breaks when a visitor would notice.
 - **You changed something a visitor can reach.** Write a website test. It visits one
   page by its address, on the production build. Each visit starts with empty storage.
 - **You changed a rule with many odd cases.** Write a unit test, in the `__tests__/`
-  folder beside the code. There is one today, `apps/web/src/domain/__tests__/workspace.test.ts`.
-  It tries every damaged document the parser must refuse, which would take dozens of
-  page visits.
+  folder beside the code. The workspace tests cover damaged documents, a full browser quota
+  and how the first browser snapshot replaces the empty server view.
 
 ## Write a website test
 
