@@ -17,9 +17,9 @@
         "test": "turbo run test"
     },
     "devDependencies": {
-        "@jterrazz/documentation": "^1.2.1",
-        "@jterrazz/test": "^19.5.0",
-        "@jterrazz/typescript": "^13.2.0",
+        "@jterrazz/documentation": "^1.3.0",
+        "@jterrazz/test": "^19.5.1",
+        "@jterrazz/typescript": "^13.2.1",
         "playwright": "1.63.0",
         "turbo": "2.11.14",
         "vitest": "5.1.2"
