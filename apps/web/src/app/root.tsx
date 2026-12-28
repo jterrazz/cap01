@@ -10,6 +10,8 @@ import {
     useRouteError,
 } from 'react-router';
 
+import { MissingView } from '../presentation/missing-view';
+
 import './globals.css';
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -43,14 +45,7 @@ export function ErrorBoundary() {
     const error = useRouteError();
     // Stryker disable next-line ConditionalExpression,LogicalOperator: a GET raises no error on this app but the missing view's 404, and a website spec sends nothing but a GET, so no spec meets the other page
     if (isRouteErrorResponse(error) && error.status === 404) {
-        return (
-            <main className="workspace-content">
-                <h1>This page is not available.</h1>
-                <p>
-                    <Link to="/">Back to cap01</Link>
-                </p>
-            </main>
-        );
+        return <MissingView />;
     }
     return (
         <main className="workspace-content">

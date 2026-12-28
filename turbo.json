@@ -15,7 +15,8 @@
             "passThroughEnv": ["PORT"]
         },
         "test": {
-            "dependsOn": ["build"]
+            "dependsOn": ["build"],
+            "passThroughEnv": ["PLAYWRIGHT_BROWSERS_PATH"]
         },
         "typegen": {
             "outputs": [".react-router/types/**"]
